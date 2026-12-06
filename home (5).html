@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090514" />
+  <title>DigiTech Lab • Home & Lamp Map Control</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 16px 54px;
+      min-height: 100vh;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      background: #090514;
+      background-image: radial-gradient(circle at 50% 0%, #241047 0%, #090514 65%);
+      color: #f5f3ff;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .sub {
+      font-size: 13px;
+      color: #b7aed4;
+      margin-top: 4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover { background: rgba(147, 51, 234, 0.65); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      background: rgba(15, 10, 28, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .dot.online { background: #10b981; box-shadow: 0 0 10px #10b981; }
+
+    .toolbar-card {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-on { background: #eab308; color: #140d00; }
+    .btn-off {
+      background: rgba(13, 7, 28, 0.9);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #f5f3ff;
+    }
+    .btn-mode {
+      background: rgba(147, 51, 234, 0.35);
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      color: #ffffff;
+    }
+    .btn-mode.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #6ee7b7;
+      color: #042f2e;
+    }
+
+    .map-card {
+      background: rgba(20, 12, 42, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .map-tip {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .home-map-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 340px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: #0d071d;
+      user-select: none;
+    }
+
+    .home-map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .lamp-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+    .lamp-pin.edit-mode {
+      cursor: grab;
+    }
+    .lamp-pin.edit-mode:active {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .pin-bulb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(24, 14, 48, 0.92);
+      border: 2px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    .lamp-pin.is-on .pin-bulb {
+      background: radial-gradient(circle, #fef08a 10%, #eab308 85%);
+      border-color: #fef9c3;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.9);
+      color: #140d00;
+    }
+
+    .pin-label {
+      background: rgba(13, 7, 28, 0.92);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .lamp-pin.is-on .pin-label {
+      border-color: rgba(250, 204, 21, 0.75);
+      color: #fde047;
+    }
+
+    .pin-conn-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+      background: #f59e0b;
+    }
+    .lamp-pin.is-conn .pin-conn-dot {
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .lamp-tile {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .lamp-tile.is-on {
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+    .tile-title { font-size: 14px; font-weight: 700; color: #ffffff; }
+    .tile-meta { font-size: 11.5px; color: #b7aed4; margin-top: 2px; }
+    .tile-conn { font-size: 11.5px; font-weight: 600; margin-top: 4px; color: #fcd34d; }
+    .tile-conn.online { color: #6ee7b7; }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 20px;
+      background: rgba(24, 14, 48, 0.85);
+      border: 1px dashed rgba(192, 132, 252, 0.4);
+      border-radius: 20px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-card">
+      <div>
+        <span class="badge">DIGITECH LAB • MAP</span>
+        <h1 id="mapTitle">Home &amp; Lamp Map Control</h1>
+        <div class="sub" id="mapCustomerSub">Loading registered customer lamps...</div>
+      </div>
+      <div class="header-right">
+        <a href="index.html" class="pill-btn" id="backHubBtn" onclick="goBackHub(event)">🏠 Back to Hub</a>
+        <button type="button" class="pill-btn" id="langBtn" onclick="toggleLang()">ភាសាខ្មែរ / EN</button>
+        <div class="status-pill">
+          <div class="dot" id="connDot"></div>
+          <span id="connText">Connecting...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar-card">
+      <div class="toolbar-left">
+        <button type="button" class="btn btn-on" id="allOnBtn" onclick="setAll('ON')">All Lamps ON</button>
+        <button type="button" class="btn btn-off" id="allOffBtn" onclick="setAll('OFF')">All Lamps OFF</button>
+      </div>
+      <div class="toolbar-right">
+        <button type="button" class="btn btn-mode" id="editPosBtn" onclick="toggleEditPositions()">📍 Move Pins on Map</button>
+        <button type="button" class="btn btn-off" id="resetPosBtn" onclick="resetPinPositions()">↺ Reset Positions</button>
+      </div>
+    </div>
+
+    <div class="map-card">
+      <div class="map-tip">
+        <span id="mapTipText">Tap any lamp pin on the home map to turn ON or OFF.</span>
+        <span id="mapCounterText">0 Lamp(s)</span>
+      </div>
+
+      <div class="home-map-stage" id="homeMapStage">
+        <svg class="home-map-svg" viewBox="0 0 1000 625" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="gridPattern" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(168, 85, 247, 0.12)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="1000" height="625" fill="#0d071d"/>
+          <rect width="1000" height="625" fill="url(#gridPattern)"/>
+
+          <!-- Yard / Compound Boundary -->
+          <rect x="65" y="55" width="870" height="515" rx="26" fill="rgba(24, 14, 48, 0.55)" stroke="rgba(192, 132, 252, 0.35)" stroke-width="2" stroke-dasharray="10 6"/>
+          <text x="90" y="88" fill="#c084fc" font-size="15" font-weight="700" opacity="0.85">HOME &amp; YARD MAP / ផែនទីផ្ទះ និងបរិវេណ</text>
+
+          <!-- Main House & Rooms Floorplan -->
+          <rect x="230" y="125" width="340" height="220" rx="14" fill="rgba(55, 34, 99, 0.5)" stroke="#a855f7" stroke-width="2.5"/>
+          <line x1="400" y1="125" x2="400" y2="345" stroke="#a855f7" stroke-width="2"/>
+          <line x1="230" y1="240" x2="570" y2="240" stroke="#a855f7" stroke-width="2"/>
+          <text x="250" y="152" fill="#e9d5ff" font-size="14" font-weight="600">Living / បន្ទប់ទទួលភ្ញៀវ</text>
+          <text x="418" y="152" fill="#e9d5ff" font-size="14" font-weight="600">Bedroom / បន្ទប់គេង</text>
+          <text x="250" y="266" fill="#e9d5ff" font-size="14" font-weight="600">Kitchen / ផ្ទះបាយ</text>
+          <text x="418" y="266" fill="#e9d5ff" font-size="14" font-weight="600">Hall / ផ្លូវដើរ</text>
+
+          <!-- Garage / Side Wing -->
+          <rect x="610" y="150" width="240" height="175" rx="14" fill="rgba(36, 22, 66, 0.65)" stroke="#9333ea" stroke-width="2"/>
+          <text x="630" y="178" fill="#d8b4fe" font-size="14" font-weight="600">Garage / យានដ្ឋាន</text>
+
+          <!-- Front Garden / Walkway -->
+          <rect x="230" y="380" width="540" height="145" rx="14" fill="rgba(22, 12, 43, 0.65)" stroke="#7e22ce" stroke-width="2"/>
+          <text x="250" y="408" fill="#d8b4fe" font-size="14" font-weight="600">Front Yard &amp; Gate / សួនមុខផ្ទះ</text>
+          <rect x="440" y="505" width="120" height="20" rx="6" fill="rgba(234, 179, 8, 0.25)" stroke="#eab308" stroke-width="1.5"/>
+          <text x="500" y="520" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">MAIN GATE</text>
+        </svg>
+        <div id="pinsLayer"></div>
+      </div>
+    </div>
+
+    <div class="list-grid" id="lampTilesGrid"></div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'dtl_customer_session_v1';
+    const STORAGE_PREFIX = 'dtl_registered_lamps_cust_';
+    const POS_PREFIX = 'dtl_map_positions_cust_';
+    const LANG_KEY = 'dtl_hub_lang_v1';
+    const MACHINE_ONLINE_TIMEOUT_MS = 300000;
+
+    const DEFAULT_SPOTS = [
+      { x: 315, y: 195 },
+      { x: 485, y: 195 },
+      { x: 315, y: 295 },
+      { x: 485, y: 295 },
+      { x: 730, y: 235 },
+      { x: 340, y: 455 },
+      { x: 500, y: 455 },
+      { x: 660, y: 455 },
+      { x: 155, y: 220 },
+      { x: 155, y: 420 }
+    ];
+
+    const T = {
+      en: {
+        title: 'Home & Lamp Map Control',
+        backHub: '🏠 Back to Hub',
+        langBtn: 'ភាសាខ្មែរ / EN',
+        connected: 'Connected Online',
+        reconnecting: 'Reconnecting...',
+        allOn: 'All Lamps ON',
+        allOff: 'All Lamps OFF',
+        movePins: '📍 Move Pins on Map',
+        donePins: '✅ Save & Lock Pins',
+        resetPins: '↺ Reset Positions',
+        tapTip: 'Tap any lamp pin on the map to toggle ON or OFF.',
+        dragTip: 'Drag lamp pins anywhere on the home map, then click Save & Lock Pins.',
+        noCustomer: 'No customer logged in. Please log in on the main hub first.',
+        noLamps: 'No lamps registered under this customer yet. Add a machine on the main hub.',
+        summary: (cust, count, onCount) => `Customer: ${cust} • ${count} Registered Lamp(s) • ${onCount} ON`,
+        machineConn: 'Machine Connected',
+        machineWait: 'Waiting for Signal',
+        onWord: 'ON',
+        offWord: 'OFF'
+      },
+      km: {
+        title: 'គ្រប់គ្រងភ្លើងលើផែនទីផ្ទះ',
+        backHub: '🏠 ត្រឡប់ទៅទំព័រដើម',
+        langBtn: 'English / ខ្មែរ',
+        connected: 'បានភ្ជាប់អនឡាញ',
+        reconnecting: 'កំពុងភ្ជាប់ឡើងវិញ...',
+        allOn: 'បើកភ្លើងទាំងអស់',
+        allOff: 'បិទភ្លើងទាំងអស់',
+        movePins: '📍 រំកិលសញ្ញាលើផែនទី',
+        donePins: '✅ រក្សាទុកទីតាំង',
+        resetPins: '↺ កំណត់ទីតាំងដើម',
+        tapTip: 'ចុចលើសញ្ញាអំពូលនៅលើផែនទីដើម្បីបើកឬបិទ។',
+        dragTip: 'អូសសញ្ញាអំពូលទៅកន្លែងដែលចង់បានលើផែនទី បន្ទាប់មកចុច រក្សាទុកទីតាំង។',
+        noCustomer: 'មិនទាន់បានចូលគណនីអតិថិជន។ សូមចូលប្រើនៅទំព័រដើមជាមុន។',
+        noLamps: 'មិនទាន់មានអំពូលចុះឈ្មោះក្រោមគណនីនេះទេ។ សូមថែមម៉ាស៊ីននៅទំព័រដើម។',
+        summary: (cust, count, onCount) => `អតិថិជន៖ ${cust} • ម៉ាស៊ីនចុះឈ្មោះ ${count} • បើក ${onCount}`,
+        machineConn: 'ម៉ាស៊ីនតភ្ជាប់រួច',
+        machineWait: 'រង់ចាំសញ្ញាម៉ាស៊ីន',
+        onWord: 'បើក',
+        offWord: 'បិទ'
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'en';
+    let currentCustomer = '';
+    let lamps = [];
+    let pinPositions = {};
+    let editMode = false;
+    let draggingId = null;
+    let isMqttOnline = false;
+    let mqttClient = null;
+    const machineTelemetry = new Map();
+
+    function tr() { return T[currentLang] || T.en; }
+
+    function goBackHub(event) {
+      if (event) event.preventDefault();
+      window.location.href = currentCustomer
+        ? `index.html?cust=${encodeURIComponent(currentCustomer)}`
+        : 'index.html';
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function markMachineSeen(id) {
+      if (!id) return;
+      machineTelemetry.set(id, { lastSeen: Date.now(), explicitOffline: false });
+      renderMapAndList();
+    }
+
+    function markMachineOffline(id) {
+      if (!id) return;
+      const prev = machineTelemetry.get(id) || { lastSeen: 0 };
+      machineTelemetry.set(id, { lastSeen: prev.lastSeen, explicitOffline: true });
+      renderMapAndList();
+    }
+
+    function isMachineConnected(id) {
+      if (!isMqttOnline || !id) return false;
+      const info = machineTelemetry.get(id);
+      if (!info || info.explicitOffline) return false;
+      return (Date.now() - info.lastSeen) <= MACHINE_ONLINE_TIMEOUT_MS;
+    }
+
+    function loadCustomerData() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('cust') || '').trim().toUpperCase();
+      currentCustomer = fromUrl || (localStorage.getItem(SESSION_KEY) || '').trim().toUpperCase();
+      if (!currentCustomer) {
+        lamps = [];
+        pinPositions = {};
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, currentCustomer);
+      try {
+        const rawLamps = JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}${currentCustomer}`) || '[]');
+        lamps = Array.isArray(rawLamps)
+          ? rawLamps.filter(l => l && l.id).map((l, idx) => ({
+              id: String(l.id).trim().toUpperCase(),
+              name: String(l.name || `Lamp ${String(idx + 1).padStart(2, '0')}`).trim(),
+              state: l.state === 'ON' ? 'ON' : 'OFF'
+            }))
+          : [];
+      } catch (e) {
+        lamps = [];
+      }
+      try {
+        pinPositions = JSON.parse(localStorage.getItem(`${POS_PREFIX}${currentCustomer}`) || '{}') || {};
+      } catch (e) {
+        pinPositions = {};
+      }
+    }
+
+    function savePinPositions() {
+      if (!currentCustomer) return;
+      localStorage.setItem(`${POS_PREFIX}${currentCustomer}`, JSON.stringify(pinPositions));
+    }
+
+    function getLampSpot(lamp, idx) {
+      if (pinPositions[lamp.id] && typeof pinPositions[lamp.id].x === 'number') {
+        return pinPositions[lamp.id];
+      }
+      const fallback = DEFAULT_SPOTS[idx % DEFAULT_SPOTS.length];
+      return { x: fallback.x, y: fallback.y };
+    }
+
+    function toggleEditPositions() {
+      editMode = !editMode;
+      applyLabels();
+      renderMapAndList();
+    }
+
+    function resetPinPositions() {
+      if (!currentCustomer) return;
+      pinPositions = {};
+      savePinPositions();
+      renderMapAndList();
+    }
+
+    function setLampState(idx, nextState) {
+      const lamp = lamps[idx];
+      if (!lamp) return;
+      lamp.state = nextState;
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(`digitech/${lamp.id}/cmd`, nextState, { retain: true });
+        markMachineSeen(lamp.id);
+      }
+      if (currentCustomer) {
+        localStorage.setItem(`${STORAGE_PREFIX}${currentCustomer}`, JSON.stringify(lamps));
+        if (mqttClient && mqttClient.connected) {
+          mqttClient.publish(`digitech/users/${currentCustomer}/lamps`, JSON.stringify(lamps), { retain: true });
+        }
+      }
+      renderMapAndList();
+    }
+
+    function setAll(nextState) {
+      lamps.forEach((lamp, idx) => {
+        lamp.state = nextState;
+        if (mqttClient && mqttClient.connected) {
+          mqttClient.publish(`digitech/${lamp.id}/cmd`, nextState, { retain: true });
+          markMachineSeen(lamp.id);
+        }
+      });
+      if (currentCustomer) {
+        localStorage.setItem(`${STORAGE_PREFIX}${currentCustomer}`, JSON.stringify(lamps));
+        if (mqttClient && mqttClient.connected) {
+          mqttClient.publish(`digitech/users/${currentCustomer}/lamps`, JSON.stringify(lamps), { retain: true });
+        }
+      }
+      renderMapAndList();
+    }
+
+    function renderMapAndList() {
+      const t = tr();
+      const pinsLayer = document.getElementById('pinsLayer');
+      const tilesGrid = document.getElementById('lampTilesGrid');
+      const counterEl = document.getElementById('mapCounterText');
+
+      if (!currentCustomer) {
+        document.getElementById('mapCustomerSub').innerText = t.noCustomer;
+        counterEl.innerText = '0';
+        pinsLayer.innerHTML = '';
+        tilesGrid.innerHTML = `<div class="empty-box">${escapeHtml(t.noCustomer)}</div>`;
+        return;
+      }
+
+      const onCount = lamps.filter(l => l.state === 'ON').length;
+      document.getElementById('mapCustomerSub').innerText = t.summary(currentCustomer, lamps.length, onCount);
+      counterEl.innerText = `${lamps.length} • ${onCount} ${t.onWord}`;
+
+      if (!lamps.length) {
+        pinsLayer.innerHTML = '';
+        tilesGrid.innerHTML = `<div class="empty-box">${escapeHtml(t.noLamps)}</div>`;
+        return;
+      }
+
+      pinsLayer.innerHTML = lamps.map((lamp, idx) => {
+        const spot = getLampSpot(lamp, idx);
+        const leftPct = Math.max(6, Math.min(94, (spot.x / 1000) * 100));
+        const topPct = Math.max(8, Math.min(92, (spot.y / 625) * 100));
+        const isOn = lamp.state === 'ON';
+        const isConn = isMachineConnected(lamp.id);
+        const stateText = isOn ? t.onWord : t.offWord;
+
+        return `
+          <div class="lamp-pin ${isOn ? 'is-on' : ''} ${isConn ? 'is-conn' : ''} ${editMode ? 'edit-mode' : ''}"
+               data-lamp-id="${escapeHtml(lamp.id)}"
+               data-lamp-idx="${idx}"
+               style="left:${leftPct}%; top:${topPct}%;"
+               onpointerdown="onPinPointerDown(event, '${escapeHtml(lamp.id)}')"
+               onclick="onPinClick(event, ${idx})">
+            <div class="pin-bulb">${isOn ? '💡' : '🌙'}</div>
+            <div class="pin-label"><span class="pin-conn-dot"></span>${escapeHtml(lamp.name)} • ${stateText}</div>
+          </div>
+        `;
+      }).join('');
+
+      tilesGrid.innerHTML = lamps.map((lamp, idx) => {
+        const isOn = lamp.state === 'ON';
+        const isConn = isMachineConnected(lamp.id);
+        return `
+          <div class="lamp-tile ${isOn ? 'is-on' : ''}">
+            <div>
+              <div class="tile-title">${escapeHtml(lamp.name)} (${escapeHtml(lamp.id)})</div>
+              <div class="tile-meta">${isOn ? '💡 ' + t.onWord : '🌙 ' + t.offWord}</div>
+              <div class="tile-conn ${isConn ? 'online' : ''}">${isConn ? '● ' + t.machineConn : '● ' + t.machineWait}</div>
+            </div>
+            <button type="button" class="btn ${isOn ? 'btn-off' : 'btn-on'}" onclick="setLampState(${idx}, '${isOn ? 'OFF' : 'ON'}')">
+              ${isOn ? t.offWord : t.onWord}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onPinPointerDown(event, lampId) {
+      if (!editMode) return;
+      event.preventDefault();
+      draggingId = lampId;
+    }
+
+    function onPinClick(event, idx) {
+      if (editMode) return;
+      event.stopPropagation();
+      const lamp = lamps[idx];
+      if (!lamp) return;
+      setLampState(idx, lamp.state === 'ON' ? 'OFF' : 'ON');
+    }
+
+    const stageEl = document.getElementById('homeMapStage');
+    window.addEventListener('pointermove', (event) => {
+      if (!editMode || !draggingId || !currentCustomer) return;
+      const rect = stageEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(0.06, Math.min(0.94, (event.clientX - rect.left) / rect.width));
+      const ny = Math.max(0.08, Math.min(0.92, (event.clientY - rect.top) / rect.height));
+      pinPositions[draggingId] = { x: Math.round(nx * 1000), y: Math.round(ny * 625) };
+      renderMapAndList();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (draggingId) {
+        savePinPositions();
+        draggingId = null;
+      }
+    });
+
+    function applyLabels() {
+      const t = tr();
+      document.documentElement.lang = currentLang === 'km' ? 'km' : 'en';
+      document.getElementById('mapTitle').innerText = t.title;
+      document.getElementById('backHubBtn').innerText = t.backHub;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('connText').innerText = isMqttOnline ? t.connected : t.reconnecting;
+      document.getElementById('allOnBtn').innerText = t.allOn;
+      document.getElementById('allOffBtn').innerText = t.allOff;
+      document.getElementById('editPosBtn').innerText = editMode ? t.donePins : t.movePins;
+      document.getElementById('editPosBtn').classList.toggle('active', editMode);
+      document.getElementById('resetPosBtn').innerText = t.resetPins;
+      document.getElementById('mapTipText').innerText = editMode ? t.dragTip : t.tapTip;
+      renderMapAndList();
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'km' : 'en';
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLabels();
+    }
+
+    function subscribeTopics() {
+      if (!mqttClient || !mqttClient.connected || !currentCustomer) return;
+      mqttClient.subscribe(`digitech/users/${currentCustomer}/lamps`);
+      lamps.forEach(lamp => {
+        mqttClient.subscribe(`digitech/${lamp.id}/stat`);
+        mqttClient.subscribe(`digitech/${lamp.id}/lwt`);
+        mqttClient.subscribe(`digitech/${lamp.id}/online`);
+      });
+    }
+
+    function connectMQTT() {
+      mqttClient = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+        clientId: 'dtl_map_' + Math.random().toString(16).substr(2, 8),
+        clean: true,
+        reconnectPeriod: 3000
+      });
+
+      mqttClient.on('connect', () => {
+        isMqttOnline = true;
+        document.getElementById('connDot').classList.add('online');
+        document.getElementById('connText').innerText = tr().connected;
+        subscribeTopics();
+        renderMapAndList();
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        if (!currentCustomer) return;
+        const msg = payload.toString().trim();
+        const upper = msg.toUpperCase();
+
+        if (topic === `digitech/users/${currentCustomer}/lamps` && msg) {
+          try {
+            const cloudLamps = JSON.parse(msg);
+            if (Array.isArray(cloudLamps) && cloudLamps.length > 0) {
+              lamps = cloudLamps.filter(l => l && l.id).map((l, idx) => ({
+                id: String(l.id).trim().toUpperCase(),
+                name: String(l.name || `Lamp ${String(idx + 1).padStart(2, '0')}`).trim(),
+                state: l.state === 'ON' ? 'ON' : 'OFF'
+              }));
+              localStorage.setItem(`${STORAGE_PREFIX}${currentCustomer}`, JSON.stringify(lamps));
+              subscribeTopics();
+              renderMapAndList();
+            }
+          } catch (e) {}
+          return;
+        }
+
+        const parts = topic.split('/');
+        if (parts.length === 3 && parts[0] === 'digitech') {
+          const id = parts[1];
+          const kind = parts[2];
+          if (kind === 'lwt' || kind === 'online') {
+            if (upper === 'OFFLINE' || upper === '0' || upper === 'FALSE') markMachineOffline(id);
+            else if (upper === 'ONLINE' || upper === '1' || upper === 'TRUE' || upper === 'ON') markMachineSeen(id);
+          } else if (kind === 'stat') {
+            markMachineSeen(id);
+            const idx = lamps.findIndex(l => l.id === id);
+            if (idx !== -1 && (upper === 'ON' || upper === 'OFF')) {
+              lamps[idx].state = upper;
+              localStorage.setItem(`${STORAGE_PREFIX}${currentCustomer}`, JSON.stringify(lamps));
+              renderMapAndList();
+            }
+          }
+        }
+      });
+
+      mqttClient.on('offline', () => {
+        isMqttOnline = false;
+        document.getElementById('connDot').classList.remove('online');
+        document.getElementById('connText').innerText = tr().reconnecting;
+        renderMapAndList();
+      });
+
+      mqttClient.on('error', () => {
+        isMqttOnline = false;
+        document.getElementById('connDot').classList.remove('online');
+        document.getElementById('connText').innerText = tr().reconnecting;
+        renderMapAndList();
+      });
+    }
+
+    loadCustomerData();
+    applyLabels();
+    connectMQTT();
+    setInterval(renderMapAndList, 5000);
+  </script>
+</body>
+</html>

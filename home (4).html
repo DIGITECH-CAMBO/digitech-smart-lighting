@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090514" />
+  <title>DigiTech Lab • Air-Conditioner Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      min-height: 100vh;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      background: #090514;
+      background-image: radial-gradient(circle at 50% 0%, #1e294b 0%, #090514 65%);
+      color: #f5f3ff;
+    }
+    .app { max-width: 880px; margin: 0 auto; }
+    .header-card {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .sub { font-size: 13px; color: #b7aed4; margin-top: 4px; }
+    .header-right { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill-btn {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .dev-card {
+      background: rgba(24, 14, 48, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .dev-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 8px; font-size: 21px; color: #ffffff; }
+    p { margin: 0 auto 18px; max-width: 620px; font-size: 13.5px; color: #cbd5e1; line-height: 1.6; }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      text-align: left;
+      margin-top: 12px;
+    }
+    .feat-box {
+      background: rgba(13, 7, 28, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .feat-title { font-size: 13.5px; font-weight: 700; color: #e9d5ff; margin-bottom: 4px; }
+    .feat-desc { font-size: 12px; color: #a79ec7; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-card">
+      <div>
+        <span class="badge">DIGITECH LAB • AC</span>
+        <h1 id="acTitle">Air-Conditioner Control</h1>
+        <div class="sub" id="acSub">Smart AC Module Status</div>
+      </div>
+      <div class="header-right">
+        <a href="home.html" class="pill-btn" id="homeBtn" onclick="go('home.html', event)">🏠 Home Menu</a>
+        <button type="button" class="pill-btn" id="langBtn" onclick="toggleLang()">ភាសាខ្មែរ / EN</button>
+      </div>
+    </div>
+
+    <div class="dev-card">
+      <div class="dev-pill" id="devStatusBadge">🚧 Under Development</div>
+      <h2 id="devHeading">Air-Conditioner Product Under Development</h2>
+      <p id="devBody">
+        DigiTech Lab is currently building the Wi-Fi Air-Conditioner Controller so you can turn AC units ON/OFF, set target temperature, and schedule cooling remotely.
+      </p>
+
+      <div class="feat-grid">
+        <div class="feat-box">
+          <div class="feat-title" id="f1Title">🌡️ Temperature &amp; Mode</div>
+          <div class="feat-desc" id="f1Desc">Cool / Dry / Fan control and setpoint adjustment from phone.</div>
+        </div>
+        <div class="feat-box">
+          <div class="feat-title" id="f2Title">📡 Wi-Fi &amp; IR Bridge</div>
+          <div class="feat-desc" id="f2Desc">ESP32 controller with 38kHz IR emitter for split &amp; home ACs.</div>
+        </div>
+        <div class="feat-box">
+          <div class="feat-title" id="f3Title">⏰ Energy Timer</div>
+          <div class="feat-desc" id="f3Desc">Automatic ON/OFF schedules to save electricity.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'dtl_customer_session_v1';
+    const LANG_KEY = 'dtl_hub_lang_v1';
+    const T = {
+      en: {
+        title: 'Air-Conditioner Control',
+        sub: 'Smart AC Module Status',
+        homeBtn: '🏠 Home Menu',
+        langBtn: 'ភាសាខ្មែរ / EN',
+        badge: '🚧 Under Development',
+        heading: 'Air-Conditioner Product Under Development',
+        body: 'DigiTech Lab is currently building the Wi-Fi Air-Conditioner Controller so you can turn AC units ON/OFF, set target temperature, and schedule cooling remotely.',
+        f1Title: '🌡️ Temperature & Mode',
+        f1Desc: 'Cool / Dry / Fan control and setpoint adjustment from phone.',
+        f2Title: '📡 Wi-Fi & IR Bridge',
+        f2Desc: 'ESP32 controller with 38kHz IR emitter for split & home ACs.',
+        f3Title: '⏰ Energy Timer',
+        f3Desc: 'Automatic ON/OFF schedules to save electricity.'
+      },
+      km: {
+        title: 'គ្រប់គ្រងម៉ាស៊ីនត្រជាក់',
+        sub: 'ស្ថានភាពឧបករណ៍បញ្ជាម៉ាស៊ីនត្រជាក់',
+        homeBtn: '🏠 ទំព័រដើម',
+        langBtn: 'English / ខ្មែរ',
+        badge: '🚧 កំពុងអភិវឌ្ឍ',
+        heading: 'ផលិតផលបញ្ជាម៉ាស៊ីនត្រជាក់កំពុងអភិវឌ្ឍ',
+        body: 'DIGITECH LAB កំពុងអភិវឌ្ឍប្រព័ន្ធបញ្ជាម៉ាស៊ីនត្រជាក់តាម Wi-Fi ដើម្បីបើក-បិទ កំណត់សីតុណ្ហភាព និងកំណត់ម៉ោងពីចម្ងាយ។',
+        f1Title: '🌡️ សីតុណ្ហភាព និងមុខងារ',
+        f1Desc: 'បញ្ជា Cool / Dry / Fan និងកំណត់សីតុណ្ហភាពតាមទូរស័ព្ទ។',
+        f2Title: '📡 តភ្ជាប់ Wi-Fi និង IR',
+        f2Desc: 'ប្រើ ESP32 ជាមួយ IR LED 38kHz សម្រាប់ម៉ាស៊ីនត្រជាក់ផ្ទះ។',
+        f3Title: '⏰ កំណត់ម៉ោងសន្សំភ្លើង',
+        f3Desc: 'កំណត់ម៉ោងបើក-បិទស្វ័យប្រវត្តិដើម្បីសន្សំសំចៃអគ្គិសនី។'
+      }
+    };
+    let lang = localStorage.getItem(LANG_KEY) || 'en';
+    function applyLang() {
+      const t = T[lang] || T.en;
+      document.documentElement.lang = lang === 'km' ? 'km' : 'en';
+      document.getElementById('acTitle').innerText = t.title;
+      document.getElementById('acSub').innerText = t.sub;
+      document.getElementById('homeBtn').innerText = t.homeBtn;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('devStatusBadge').innerText = t.badge;
+      document.getElementById('devHeading').innerText = t.heading;
+      document.getElementById('devBody').innerText = t.body;
+      document.getElementById('f1Title').innerText = t.f1Title;
+      document.getElementById('f1Desc').innerText = t.f1Desc;
+      document.getElementById('f2Title').innerText = t.f2Title;
+      document.getElementById('f2Desc').innerText = t.f2Desc;
+      document.getElementById('f3Title').innerText = t.f3Title;
+      document.getElementById('f3Desc').innerText = t.f3Desc;
+    }
+    function toggleLang() {
+      lang = lang === 'en' ? 'km' : 'en';
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+    }
+    function go(page, e) {
+      if (e) e.preventDefault();
+      const cust = (new URLSearchParams(location.search).get('cust') || localStorage.getItem(SESSION_KEY) || '').trim().toUpperCase();
+      location.href = cust ? `${page}?cust=${encodeURIComponent(cust)}` : page;
+    }
+    applyLang();
+  </script>
+</body>
+</html>

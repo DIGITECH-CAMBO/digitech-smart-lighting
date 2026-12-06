@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090514" />
+  <title>DigiTech Lab • Lamp Wi-Fi Control Manual</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      min-height: 100vh;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      background: #090514;
+      background-image: radial-gradient(circle at 50% 0%, #241047 0%, #090514 65%);
+      color: #f5f3ff;
+    }
+    .app { max-width: 900px; margin: 0 auto; }
+    .header-card {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .sub { font-size: 13px; color: #b7aed4; margin-top: 4px; }
+    .header-right { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill-btn {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .safety-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      color: #fecaca;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .guide-list { display: flex; flex-direction: column; gap: 12px; }
+    .guide-step {
+      background: rgba(24, 14, 48, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .step-head { font-size: 15px; font-weight: 800; color: #fde047; margin-bottom: 6px; }
+    .step-body { font-size: 13px; color: #e2e8f0; line-height: 1.6; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-card">
+      <div>
+        <span class="badge">DIGITECH LAB • MANUAL</span>
+        <h1 id="manTitle">Product DIGITECH-LAB - Manual</h1>
+        <div class="sub" id="manSub">Lamp Wi-Fi Control Installation Guide</div>
+      </div>
+      <div class="header-right">
+        <a href="home.html" class="pill-btn" id="homeBtn" onclick="go('home.html', event)">🏠 Home Menu</a>
+        <a href="index.html" class="pill-btn" id="lampBtn" onclick="go('index.html', event)">💡 Lamp Control</a>
+        <button type="button" class="pill-btn" id="langBtn" onclick="toggleLang()">ភាសាខ្មែរ / EN</button>
+      </div>
+    </div>
+
+    <div class="safety-box" id="safetyBox">
+      <strong>Safety Warning:</strong> Turn off the main breaker before wiring any 220V AC lamp or relay terminal. Have a qualified technician handle mains wiring.
+    </div>
+
+    <div class="guide-list">
+      <div class="guide-step">
+        <div class="step-head" id="g1Head">1. Mount &amp; Wire the Wi-Fi Lamp Controller</div>
+        <p class="step-body" id="g1Body">Switch off power at the breaker, connect Line (L) and Neutral (N) input power, and wire the switched output terminal to your lamp fixture.</p>
+      </div>
+      <div class="guide-step">
+        <div class="step-head" id="g2Head">2. Power On &amp; Connect to Wi-Fi</div>
+        <p class="step-body" id="g2Body">Restore power and connect the controller to your 2.4GHz Wi-Fi network so it reaches the MQTT broker (`Connected Online` status in the app).</p>
+      </div>
+      <div class="guide-step">
+        <div class="step-head" id="g3Head">3. Log In &amp; Register Your Machine Code</div>
+        <p class="step-body" id="g3Body">Open <strong>Lamp control</strong>, log in with your Customer ID and PIN, then enter the <strong>Lamp Name</strong> and <strong>Machine Code</strong> (e.g. `DTL-RELAY-001`) and tap <strong>+ Add Machine</strong>.</p>
+      </div>
+      <div class="guide-step">
+        <div class="step-head" id="g4Head">4. Test ON/OFF, Timer, Voice &amp; Map</div>
+        <p class="step-body" id="g4Body">Tap the house card or use <strong>All Lamps ON / OFF</strong>, set optional ON/OFF timers, try voice commands, and open <strong>Map View</strong> to place and tap lamp pins on your home map.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'dtl_customer_session_v1';
+    const LANG_KEY = 'dtl_hub_lang_v1';
+    const T = {
+      en: {
+        title: 'Product DIGITECH-LAB - Manual',
+        sub: 'Lamp Wi-Fi Control Installation Guide',
+        homeBtn: '🏠 Home Menu',
+        lampBtn: '💡 Lamp Control',
+        langBtn: 'ភាសាខ្មែរ / EN',
+        safety: '<strong>Safety Warning:</strong> Turn off the main breaker before wiring any 220V AC lamp or relay terminal. Have a qualified technician handle mains wiring.',
+        g1Head: '1. Mount & Wire the Wi-Fi Lamp Controller',
+        g1Body: 'Switch off power at the breaker, connect Line (L) and Neutral (N) input power, and wire the switched output terminal to your lamp fixture.',
+        g2Head: '2. Power On & Connect to Wi-Fi',
+        g2Body: 'Restore power and connect the controller to your 2.4GHz Wi-Fi network so it reaches the MQTT broker (Connected Online in the app).',
+        g3Head: '3. Log In & Register Your Machine Code',
+        g3Body: 'Open Lamp control, log in with your Customer ID and PIN, then enter the Lamp Name and Machine Code (e.g. DTL-RELAY-001) and tap + Add Machine.',
+        g4Head: '4. Test ON/OFF, Timer, Voice & Map',
+        g4Body: 'Tap the house card or use All Lamps ON / OFF, set optional ON/OFF timers, try voice commands, and open Map View to place and tap lamp pins on your home map.'
+      },
+      km: {
+        title: 'សៀវភៅណែនាំផលិតផល DIGITECH-LAB',
+        sub: 'របៀបតំឡើងការគ្រប់គ្រងអំពូលតាម Wi-Fi',
+        homeBtn: '🏠 ទំព័រដើម',
+        lampBtn: '💡 គ្រប់គ្រងអំពូល',
+        langBtn: 'English / ខ្មែរ',
+        safety: '<strong>ការប្រុងប្រយ័ត្នសុវត្ថិភាព៖</strong> សូមបិទឌីសង់ទ័រភ្លើងមេ (Breaker) មុនពេលតភ្ជាប់ខ្សែភ្លើង 220V ឬ Relay។ ត្រូវប្រើជាងជំនាញសម្រាប់ខ្សែភ្លើងផ្ទះ។',
+        g1Head: '១. តំឡើង និងតភ្ជាប់ខ្សែឧបករណ៍បញ្ជា Wi-Fi',
+        g1Body: 'បិទភ្លើងមេ ភ្ជាប់ខ្សែភ្លើងចូល (L, N) និងភ្ជាប់ខ្សែចេញទៅកាន់អំពូលភ្លើង។',
+        g2Head: '២. បើកភ្លើង និងភ្ជាប់ Wi-Fi',
+        g2Body: 'បើកឌីសង់ទ័រវិញ និងភ្ជាប់ឧបករណ៍ទៅ Wi-Fi (2.4GHz) ដើម្បីភ្ជាប់អនឡាញជាមួយប្រព័ន្ធ។',
+        g3Head: '៣. ចូលគណនី និងចុះឈ្មោះលេខកូដម៉ាស៊ីន',
+        g3Body: 'ចូលទៅ គ្រប់គ្រងអំពូល ចូលប្រើគណនីអតិថិជន បញ្ចូល ឈ្មោះអំពូល និង លេខកូដម៉ាស៊ីន (ឧ. DTL-RELAY-001) រួចចុច + ថែមម៉ាស៊ីន។',
+        g4Head: '៤. សាកល្បងបើក-បិទ កំណត់ម៉ោង សំឡេង និងផែនទី',
+        g4Body: 'ចុចលើរូបផ្ទះ ឬប្រើប៊ូតុង បើក/បិទទាំងអស់ កំណត់ម៉ោង សាកល្បងសំឡេង និងចូល មើលផែនទី ដើម្បីដាក់សញ្ញាអំពូលលើផែនទីផ្ទះ។'
+      }
+    };
+    let lang = localStorage.getItem(LANG_KEY) || 'en';
+    function applyLang() {
+      const t = T[lang] || T.en;
+      document.documentElement.lang = lang === 'km' ? 'km' : 'en';
+      document.getElementById('manTitle').innerText = t.title;
+      document.getElementById('manSub').innerText = t.sub;
+      document.getElementById('homeBtn').innerText = t.homeBtn;
+      document.getElementById('lampBtn').innerText = t.lampBtn;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('safetyBox').innerHTML = t.safety;
+      document.getElementById('g1Head').innerText = t.g1Head;
+      document.getElementById('g1Body').innerText = t.g1Body;
+      document.getElementById('g2Head').innerText = t.g2Head;
+      document.getElementById('g2Body').innerText = t.g2Body;
+      document.getElementById('g3Head').innerText = t.g3Head;
+      document.getElementById('g3Body').innerText = t.g3Body;
+      document.getElementById('g4Head').innerText = t.g4Head;
+      document.getElementById('g4Body').innerText = t.g4Body;
+    }
+    function toggleLang() {
+      lang = lang === 'en' ? 'km' : 'en';
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+    }
+    function go(page, e) {
+      if (e) e.preventDefault();
+      const cust = (new URLSearchParams(location.search).get('cust') || localStorage.getItem(SESSION_KEY) || '').trim().toUpperCase();
+      location.href = cust ? `${page}?cust=${encodeURIComponent(cust)}` : page;
+    }
+    applyLang();
+  </script>
+</body>
+</html>

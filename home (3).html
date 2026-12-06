@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090514" />
+  <title>DigiTech Lab • Product &amp; Payment ($13)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      min-height: 100vh;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      background: #090514;
+      background-image: radial-gradient(circle at 50% 0%, #241047 0%, #090514 65%);
+      color: #f5f3ff;
+    }
+    .app { max-width: 920px; margin: 0 auto; }
+    .header-card {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(110, 231, 183, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .sub { font-size: 13px; color: #b7aed4; margin-top: 4px; }
+    .header-right { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill-btn {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .product-card {
+      background: rgba(24, 14, 48, 0.92);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .prod-title { font-size: 20px; font-weight: 800; color: #ffffff; margin: 0 0 6px; }
+    .prod-desc { font-size: 13px; color: #cbd5e1; max-width: 540px; line-height: 1.55; margin: 0; }
+    .price-tag {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #140d00;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 12px 20px;
+      border-radius: 18px;
+      text-align: center;
+    }
+    .price-sub { font-family: 'Poppins', 'Noto Sans Khmer', sans-serif; font-size: 11px; font-weight: 700; display: block; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 760px) { .steps-grid { grid-template-columns: 1fr; } }
+
+    .step-card {
+      background: rgba(24, 14, 48, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .step-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      color: #fde047;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step-title { font-size: 15px; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      background: #0d071b;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+      background: linear-gradient(135deg, #9333ea, #7e22ce);
+      color: #ffffff;
+    }
+    .receipt-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+      color: #d1fae5;
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-card">
+      <div>
+        <span class="badge">DIGITECH LAB • SHOP</span>
+        <h1 id="shopTitle">DIGITECH-LAB PRODUCT</h1>
+        <div class="sub" id="shopSub">Smart Lamp Wi-Fi Relay Controller • $13 per unit</div>
+      </div>
+      <div class="header-right">
+        <a href="home.html" class="pill-btn" id="homeBtn" onclick="go('home.html', event)">🏠 Home Menu</a>
+        <a href="manual.html" class="pill-btn" id="manualLink" onclick="go('manual.html', event)">📖 Manual</a>
+        <button type="button" class="pill-btn" id="langBtn" onclick="toggleLang()">ភាសាខ្មែរ / EN</button>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div>
+        <h2 class="prod-title" id="prodName">DigiTech Lab Wi-Fi Lamp Controller</h2>
+        <p class="prod-desc" id="prodDesc">
+          Remote ON/OFF lamp control via Wi-Fi &amp; MQTT, bilingual English/Khmer web app, auto timer schedule, voice command, and home map view.
+        </p>
+      </div>
+      <div class="price-tag">
+        $13
+        <span class="price-sub" id="unitWord">Per Unit</span>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num" id="s1Num">STEP 1</div>
+        <div class="step-title" id="s1Title">Choose Quantity &amp; Total</div>
+        <label id="qtyLabel" for="qtyInput">Quantity ($13 each)</label>
+        <input type="number" id="qtyInput" min="1" max="50" value="1" oninput="updateTotal()" />
+        <div id="totalDisplay" style="font-weight:800; color:#fde047; font-size:16px;">Total: $13.00</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num" id="s2Num">STEP 2</div>
+        <div class="step-title" id="s2Title">Customer &amp; Payment Method</div>
+        <label id="custLabel" for="buyerCust">Customer ID</label>
+        <input type="text" id="buyerCust" placeholder="e.g. CUST03" />
+        <label id="payMethodLabel" for="payMethod">Payment Method</label>
+        <select id="payMethod">
+          <option value="KHQR / ABA Bank">KHQR / ABA Bank</option>
+          <option value="Wing / Mobile Transfer">Wing / Mobile Transfer</option>
+          <option value="Cash on Delivery">Cash on Delivery</option>
+        </select>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num" id="s3Num">STEP 3</div>
+        <div class="step-title" id="s3Title">Confirm Payment</div>
+        <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 12px; line-height:1.5;" id="s3Hint">
+          Complete transfer for the total amount, then click Confirm Payment to generate your order code.
+        </p>
+        <button type="button" class="btn" id="confirmPayBtn" onclick="confirmPayment()">Confirm Payment</button>
+      </div>
+    </div>
+
+    <div class="receipt-box" id="receiptBox"></div>
+  </div>
+
+  <script>
+    const UNIT_PRICE = 13;
+    const SESSION_KEY = 'dtl_customer_session_v1';
+    const LANG_KEY = 'dtl_hub_lang_v1';
+
+    const T = {
+      en: {
+        shopTitle: 'DIGITECH-LAB PRODUCT',
+        shopSub: 'Smart Lamp Wi-Fi Relay Controller • $13 per unit',
+        homeBtn: '🏠 Home Menu',
+        manualLink: '📖 Manual',
+        langBtn: 'ភាសាខ្មែរ / EN',
+        prodName: 'DigiTech Lab Wi-Fi Lamp Controller',
+        prodDesc: 'Remote ON/OFF lamp control via Wi-Fi & MQTT, bilingual English/Khmer web app, auto timer schedule, voice command, and home map view.',
+        unitWord: 'Per Unit',
+        s1Num: 'STEP 1',
+        s1Title: 'Choose Quantity & Total',
+        qtyLabel: 'Quantity ($13 each)',
+        totalPrefix: 'Total: $',
+        s2Num: 'STEP 2',
+        s2Title: 'Customer & Payment Method',
+        custLabel: 'Customer ID',
+        payMethodLabel: 'Payment Method',
+        s3Num: 'STEP 3',
+        s3Title: 'Confirm Payment',
+        s3Hint: 'Complete transfer for the total amount, then click Confirm Payment to generate your order reference.',
+        confirmPayBtn: 'Confirm Payment',
+        needCust: 'Please enter a Customer ID first.',
+        paidMsg: (ref, cust, qty, total, method) =>
+          `Order Confirmed (${ref}) • Customer: ${cust} • Qty: ${qty} • Total: $${total.toFixed(2)} • Method: ${method}. Go to Lamp Control to add your machine ID.`
+      },
+      km: {
+        shopTitle: 'ផលិតផល DIGITECH-LAB',
+        shopSub: 'ឧបករណ៍បញ្ជាភ្លើងឆ្លាតវៃតាម Wi-Fi • តម្លៃ $13 ក្នុងមួយគ្រឿង',
+        homeBtn: '🏠 ទំព័រដើម',
+        manualLink: '📖 សៀវភៅណែនាំ',
+        langBtn: 'English / ខ្មែរ',
+        prodName: 'ឧបករណ៍បញ្ជាភ្លើង Wi-Fi (DIGITECH LAB)',
+        prodDesc: 'បញ្ជាបើក-បិទអំពូលតាម Wi-Fi និង MQTT កម្មវិធីភាសាខ្មែរ/អង់គ្លេស កំណត់ម៉ោង បញ្ជាដោយសំឡេង និងមើលលើផែនទីផ្ទះ។',
+        unitWord: 'ក្នុងមួយគ្រឿង',
+        s1Num: 'ជំហានទី ១',
+        s1Title: 'ជ្រើសរើសចំនួន និងតម្លៃសរុប',
+        qtyLabel: 'ចំនួនគ្រឿង ($13 ក្នុងមួយគ្រឿង)',
+        totalPrefix: 'សរុប៖ $',
+        s2Num: 'ជំហានទី ២',
+        s2Title: 'លេខកូដអតិថិជន និងវិធីទូទាត់',
+        custLabel: 'លេខកូដអតិថិជន',
+        payMethodLabel: 'វិធីទូទាត់ប្រាក់',
+        s3Num: 'ជំហានទី ៣',
+        s3Title: 'បញ្ជាក់ការទូទាត់ប្រាក់',
+        s3Hint: 'ផ្ទេរប្រាក់តាមចំនួនសរុប រួចចុច បញ្ជាក់ការទូទាត់ ដើម្បីទទួលបានលេខកូដបញ្ជាទិញ។',
+        confirmPayBtn: 'បញ្ជាក់ការទូទាត់',
+        needCust: 'សូមបញ្ចូលលេខកូដអតិថិជនជាមុនសិន។',
+        paidMsg: (ref, cust, qty, total, method) =>
+          `បានបញ្ជាក់ការទូទាត់ (${ref}) • អតិថិជន៖ ${cust} • ចំនួន៖ ${qty} • សរុប៖ $${total.toFixed(2)} • វិធីទូទាត់៖ ${method}។ ចូលទៅ គ្រប់គ្រងអំពូល ដើម្បីបញ្ចូលលេខកូដម៉ាស៊ីន។`
+      }
+    };
+
+    let lang = localStorage.getItem(LANG_KEY) || 'en';
+
+    function updateTotal() {
+      const t = T[lang] || T.en;
+      const qty = Math.max(1, parseInt(document.getElementById('qtyInput').value, 10) || 1);
+      document.getElementById('qtyInput').value = qty;
+      document.getElementById('totalDisplay').innerText = `${t.totalPrefix}${(qty * UNIT_PRICE).toFixed(2)}`;
+    }
+
+    function confirmPayment() {
+      const t = T[lang] || T.en;
+      const cust = document.getElementById('buyerCust').value.trim().toUpperCase();
+      if (!cust) {
+        alert(t.needCust);
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, cust);
+      const qty = Math.max(1, parseInt(document.getElementById('qtyInput').value, 10) || 1);
+      const total = qty * UNIT_PRICE;
+      const method = document.getElementById('payMethod').value;
+      const ref = 'DTL-' + Date.now().toString().slice(-6);
+      const box = document.getElementById('receiptBox');
+      box.style.display = 'block';
+      box.innerText = t.paidMsg(ref, cust, qty, total, method);
+    }
+
+    function applyLang() {
+      const t = T[lang] || T.en;
+      document.documentElement.lang = lang === 'km' ? 'km' : 'en';
+      document.getElementById('shopTitle').innerText = t.shopTitle;
+      document.getElementById('shopSub').innerText = t.shopSub;
+      document.getElementById('homeBtn').innerText = t.homeBtn;
+      document.getElementById('manualLink').innerText = t.manualLink;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('prodName').innerText = t.prodName;
+      document.getElementById('prodDesc').innerText = t.prodDesc;
+      document.getElementById('unitWord').innerText = t.unitWord;
+      document.getElementById('s1Num').innerText = t.s1Num;
+      document.getElementById('s1Title').innerText = t.s1Title;
+      document.getElementById('qtyLabel').innerText = t.qtyLabel;
+      document.getElementById('s2Num').innerText = t.s2Num;
+      document.getElementById('s2Title').innerText = t.s2Title;
+      document.getElementById('custLabel').innerText = t.custLabel;
+      document.getElementById('payMethodLabel').innerText = t.payMethodLabel;
+      document.getElementById('s3Num').innerText = t.s3Num;
+      document.getElementById('s3Title').innerText = t.s3Title;
+      document.getElementById('s3Hint').innerText = t.s3Hint;
+      document.getElementById('confirmPayBtn').innerText = t.confirmPayBtn;
+      updateTotal();
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'km' : 'en';
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+    }
+
+    function go(page, e) {
+      if (e) e.preventDefault();
+      const cust = (document.getElementById('buyerCust').value || new URLSearchParams(location.search).get('cust') || localStorage.getItem(SESSION_KEY) || '').trim().toUpperCase();
+      location.href = cust ? `${page}?cust=${encodeURIComponent(cust)}` : page;
+    }
+
+    const initCust = (new URLSearchParams(location.search).get('cust') || localStorage.getItem(SESSION_KEY) || '').trim().toUpperCase();
+    if (initCust) document.getElementById('buyerCust').value = initCust;
+    applyLang();
+  </script>
+</body>
+</html>

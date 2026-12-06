@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090514" />
+  <title>DigiTech Lab • Smart Control Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      min-height: 100vh;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      background: #090514;
+      background-image: radial-gradient(circle at 50% 0%, #241047 0%, #090514 65%);
+      color: #f5f3ff;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app { max-width: 920px; margin: 0 auto; }
+
+    .header-card {
+      background: rgba(24, 14, 48, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 22px;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* 3D Animated Cambodia Flag */
+    .flag-3d-wrap {
+      position: relative;
+      width: 96px;
+      height: 62px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 14px rgba(168, 85, 247, 0.2);
+      flex-shrink: 0;
+      perspective: 420px;
+    }
+    .flag-3d-cloth {
+      width: 100%;
+      height: 100%;
+      transform-origin: 20% 50%;
+      transform-style: preserve-3d;
+      animation: flag3DWave 2.8s ease-in-out infinite;
+    }
+    .flag-3d-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .flag-3d-folds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(0, 0, 0, 0.18) 20%,
+        rgba(255, 255, 255, 0.22) 42%,
+        rgba(0, 0, 0, 0.20) 66%,
+        rgba(255, 255, 255, 0.14) 88%,
+        rgba(0, 0, 0, 0.16) 100%
+      );
+      background-size: 200% 100%;
+      mix-blend-mode: soft-light;
+      animation: flag3DLight 2.8s ease-in-out infinite;
+    }
+    @keyframes flag3DWave {
+      0%, 100% { transform: rotateY(-9deg) rotateX(2deg) skewY(-1.5deg) scaleX(1); }
+      50% { transform: rotateY(10deg) rotateX(-2deg) skewY(1.8deg) scaleX(1.02); }
+    }
+    @keyframes flag3DLight {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    h1 { margin: 0; font-size: 24px; font-weight: 800; color: #ffffff; }
+    .sub { font-size: 13px; color: #b7aed4; margin-top: 4px; }
+
+    .lang-btn {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: rgba(147, 51, 234, 0.65); }
+
+    /* Cute Khmer Cartoon Welcome Banner */
+    .welcome-cartoon-card {
+      background: rgba(24, 14, 48, 0.92);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 22px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    }
+    .cartoon-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .cartoon-svg {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      animation: mascotBounce 2.5s ease-in-out infinite;
+    }
+    .waving-arm {
+      transform-origin: 65px 56px;
+      animation: cuteWave 1.6s ease-in-out infinite;
+    }
+    .cartoon-card-wave .waving-arm {
+      animation: cuteWaveExcited 0.42s ease-in-out 4;
+    }
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+    @keyframes cuteWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-24deg); }
+      50% { transform: rotate(10deg); }
+      75% { transform: rotate(-20deg); }
+    }
+    @keyframes cuteWaveExcited {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-30deg); }
+    }
+    .speech-bubble {
+      background: rgba(126, 34, 206, 0.25);
+      border: 1px solid rgba(216, 180, 254, 0.4);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .khmer-greet {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fde047;
+      line-height: 1.4;
+    }
+    .sub-greet {
+      font-size: 12.5px;
+      color: #e9d5ff;
+      margin-top: 2px;
+    }
+    .wave-btn {
+      background: rgba(147, 51, 234, 0.38);
+      border: 1px solid rgba(216, 180, 254, 0.5);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+    }
+    .wave-btn:hover { background: rgba(147, 51, 234, 0.65); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 680px) { .menu-grid { grid-template-columns: 1fr; } }
+
+    .portal-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(24, 14, 48, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 22px;
+      padding: 22px;
+      color: #ffffff;
+      font-family: 'Poppins', 'Noto Sans Khmer', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .portal-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(216, 180, 254, 0.65);
+      box-shadow: 0 16px 36px rgba(147, 51, 234, 0.24);
+    }
+    .portal-btn:active { transform: scale(0.985); }
+
+    .portal-icon {
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+      background: rgba(126, 34, 206, 0.35);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+    .btn-1 .portal-icon { background: rgba(234, 179, 8, 0.18); border-color: rgba(250, 204, 21, 0.45); }
+    .btn-2 .portal-icon { background: rgba(56, 189, 248, 0.18); border-color: rgba(125, 211, 252, 0.45); }
+    .btn-3 .portal-icon { background: rgba(16, 185, 129, 0.18); border-color: rgba(110, 231, 183, 0.45); }
+    .btn-4 .portal-icon { background: rgba(192, 132, 252, 0.22); border-color: rgba(216, 180, 254, 0.5); }
+
+    .portal-text { flex: 1; min-width: 0; }
+    .portal-num { font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 1px; color: #c084fc; margin-bottom: 4px; }
+    .portal-title { font-size: 17px; font-weight: 800; color: #ffffff; line-height: 1.3; }
+    .portal-desc { font-size: 12.5px; color: #b7aed4; margin-top: 4px; line-height: 1.4; }
+    .portal-arrow { font-size: 20px; color: #d8b4fe; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-card">
+      <div>
+        <div class="brand-row">
+          <span class="badge">DIGITECH LAB</span>
+          <div class="flag-3d-wrap" title="Cambodia / កម្ពុជា">
+            <div class="flag-3d-cloth">
+              <svg class="flag-3d-svg" viewBox="0 0 186 120" xmlns="http://www.w3.org/2000/svg" aria-label="Cambodia 3D Flag">
+                <defs>
+                  <linearGradient id="khBlueHome" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#183693"/>
+                    <stop offset="50%" stop-color="#0d2570"/>
+                    <stop offset="100%" stop-color="#071647"/>
+                  </linearGradient>
+                  <linearGradient id="khRedHome" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#e31937"/>
+                    <stop offset="50%" stop-color="#c8102e"/>
+                    <stop offset="100%" stop-color="#96071e"/>
+                  </linearGradient>
+                  <linearGradient id="khTempleHome" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="70%" stop-color="#f1f5f9"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="186" height="30" fill="url(#khBlueHome)"/>
+                <rect x="0" y="30" width="186" height="60" fill="url(#khRedHome)"/>
+                <rect x="0" y="90" width="186" height="30" fill="url(#khBlueHome)"/>
+
+                <g fill="url(#khTempleHome)" stroke="#94a3b8" stroke-width="0.6" stroke-linejoin="round">
+                  <path d="M93 29 L88 40 L90 40 L86 50 L88 50 L85 60 L101 60 L98 50 L100 50 L96 40 L98 40 Z"/>
+                  <path d="M64 43 L60 51 L62 51 L59 59 L61 59 L59 67 L70 67 L68 59 L70 59 L67 51 L69 51 Z"/>
+                  <path d="M122 43 L118 51 L120 51 L117 59 L119 59 L117 67 L128 67 L126 59 L128 59 L125 51 L127 51 Z"/>
+                  <rect x="66" y="62" width="54" height="14"/>
+                  <rect x="52" y="67" width="82" height="9"/>
+                  <rect x="88" y="57" width="10" height="19"/>
+                  <polygon points="48,76 138,76 142,80 44,80"/>
+                  <polygon points="44,80 142,80 146,84 40,84"/>
+                  <polygon points="40,84 146,84 150,88 36,88"/>
+                </g>
+                <g stroke="#64748b" stroke-width="0.7" opacity="0.65">
+                  <line x1="93" y1="32" x2="93" y2="88"/>
+                  <line x1="64" y1="46" x2="64" y2="88"/>
+                  <line x1="122" y1="46" x2="122" y2="88"/>
+                  <line x1="42" y1="82" x2="144" y2="82"/>
+                  <line x1="38" y1="86" x2="148" y2="86"/>
+                </g>
+              </svg>
+            </div>
+            <div class="flag-3d-folds"></div>
+          </div>
+        </div>
+        <h1 id="portalTitle">DigiTech Lab Control Hub</h1>
+        <div class="sub" id="portalSub">Select a module to get started</div>
+      </div>
+      <div>
+        <button type="button" class="lang-btn" id="langBtn" onclick="toggleLang()">ភាសាខ្មែរ / EN</button>
+      </div>
+    </div>
+
+    <div class="welcome-cartoon-card" id="welcomeCartoonCard">
+      <div class="cartoon-left">
+        <svg class="cartoon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Cute Cambodian Mascot">
+          <defs>
+            <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <linearGradient id="shirtGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9333ea"/>
+              <stop offset="100%" stop-color="#4f46e5"/>
+            </linearGradient>
+          </defs>
+
+          <ellipse cx="50" cy="91" rx="24" ry="5.5" fill="rgba(192, 132, 252, 0.28)"/>
+          <path d="M27 84 C27 64, 73 64, 73 84 Z" fill="url(#shirtGrad)" stroke="#e9d5ff" stroke-width="2"/>
+          <path d="M38 66 L50 75 L62 66" fill="none" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="79" r="3.2" fill="#fde047"/>
+          <path d="M29 68 L17 76" stroke="#fcd34d" stroke-width="6.5" stroke-linecap="round"/>
+          <g class="waving-arm">
+            <path d="M67 64 L81 36" stroke="#fcd34d" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="83" cy="32" r="6" fill="#fde68a" stroke="#f59e0b" stroke-width="1.5"/>
+          </g>
+          <circle cx="50" cy="42" r="22" fill="url(#skinGrad)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M28 40 C28 18, 72 18, 72 40 C65 30, 35 30, 28 40 Z" fill="#1e1b4b"/>
+          <path d="M29 31 Q50 25 71 31" fill="none" stroke="#eab308" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="50" cy="27.5" r="3" fill="#ef4444" stroke="#fde047" stroke-width="1.2"/>
+          <circle cx="42" cy="44" r="3.4" fill="#1e1b4b"/>
+          <circle cx="58" cy="44" r="3.4" fill="#1e1b4b"/>
+          <circle cx="40.8" cy="42.6" r="1.3" fill="#ffffff"/>
+          <circle cx="56.8" cy="42.6" r="1.3" fill="#ffffff"/>
+          <ellipse cx="35.5" cy="49.5" rx="4.2" ry="2.6" fill="#fb7185" opacity="0.55"/>
+          <ellipse cx="64.5" cy="49.5" rx="4.2" ry="2.6" fill="#fb7185" opacity="0.55"/>
+          <path d="M43 52 Q50 58.5 57 52" stroke="#9f1239" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </svg>
+
+        <div class="speech-bubble">
+          <div class="khmer-greet" id="khmerGreetText">ជំរាបសួរ អតិថិជន! សូមស្វាគមន៍មកកាន់ DIGITECH LAB</div>
+          <div class="sub-greet" id="subGreetText">Hello Customer! Welcome to DigiTech Lab Smart Control.</div>
+        </div>
+      </div>
+      <button type="button" class="wave-btn" id="waveBtn" onclick="triggerCustomerGreeting(true)">👋 ជំរាបសួរ / Hello</button>
+    </div>
+
+    <div class="menu-grid">
+      <button type="button" class="portal-btn btn-1" onclick="openModule('index.html')">
+        <div class="portal-icon">💡</div>
+        <div class="portal-text">
+          <div class="portal-num">01</div>
+          <div class="portal-title" id="btn1Title">Lamp control system</div>
+          <div class="portal-desc" id="btn1Desc">Open Index Lamp dashboard, timers, voice &amp; map</div>
+        </div>
+        <div class="portal-arrow">›</div>
+      </button>
+
+      <button type="button" class="portal-btn btn-2" onclick="openModule('ac.html')">
+        <div class="portal-icon">❄️</div>
+        <div class="portal-text">
+          <div class="portal-num">02</div>
+          <div class="portal-title" id="btn2Title">Air-Conditioner Control system</div>
+          <div class="portal-desc" id="btn2Desc">Air-conditioner product under development</div>
+        </div>
+        <div class="portal-arrow">›</div>
+      </button>
+
+      <button type="button" class="portal-btn btn-3" onclick="openModule('products.html')">
+        <div class="portal-icon">🛍️</div>
+        <div class="portal-text">
+          <div class="portal-num">03</div>
+          <div class="portal-title" id="btn3Title">DIGITECH-LAB PRODUCT</div>
+          <div class="portal-desc" id="btn3Desc">Smart Lamp Controller ($13) &amp; payment steps</div>
+        </div>
+        <div class="portal-arrow">›</div>
+      </button>
+
+      <button type="button" class="portal-btn btn-4" onclick="openModule('manual.html')">
+        <div class="portal-icon">📖</div>
+        <div class="portal-text">
+          <div class="portal-num">04</div>
+          <div class="portal-title" id="btn4Title">Product DIGITECH-LAB - Manual</div>
+          <div class="portal-desc" id="btn4Desc">Installation guide for Lamp Wi-Fi control</div>
+        </div>
+        <div class="portal-arrow">›</div>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'dtl_customer_session_v1';
+    const LANG_KEY = 'dtl_hub_lang_v1';
+
+    const TEXT = {
+      en: {
+        title: 'DigiTech Lab Control Hub',
+        sub: 'Select a module to get started',
+        langBtn: 'ភាសាខ្មែរ / EN',
+        khmerGreet: 'ជំរាបសួរ អតិថិជន! សូមស្វាគមន៍មកកាន់ DIGITECH LAB',
+        subGreet: 'Hello Customer! Welcome to DigiTech Lab Smart Control.',
+        spokenGreet: 'ជំរាបសួរ អតិថិជន! Hello Customer, welcome to DigiTech Lab.',
+        waveBtn: '👋 ជំរាបសួរ / Wave',
+        btn1Title: 'Lamp control system',
+        btn1Desc: 'Open Index Lamp dashboard, timers, voice & map',
+        btn2Title: 'Air-Conditioner Control system',
+        btn2Desc: 'Air-conditioner product under development',
+        btn3Title: 'DIGITECH-LAB PRODUCT',
+        btn3Desc: 'Smart Lamp Controller ($13) & payment steps',
+        btn4Title: 'Product DIGITECH-LAB - Manual',
+        btn4Desc: 'Installation guide for Lamp Wi-Fi control'
+      },
+      km: {
+        title: 'មជ្ឈមណ្ឌលបញ្ជា DIGITECH LAB',
+        sub: 'ជ្រើសរើសមុខងារដើម្បីចាប់ផ្តើម',
+        langBtn: 'English / ខ្មែរ',
+        khmerGreet: 'ជំរាបសួរ អតិថិជន! សូមស្វាគមន៍មកកាន់ DIGITECH LAB',
+        subGreet: 'សូមរីករាយជាមួយការគ្រប់គ្រងឧបករណ៍ឆ្លាតវៃរបស់អ្នក។',
+        spokenGreet: 'ជំរាបសួរ អតិថិជន សូមស្វាគមន៍មកកាន់ DIGITECH LAB',
+        waveBtn: '👋 ជំរាបសួរ / ស្វាគមន៍',
+        btn1Title: 'ប្រព័ន្ធគ្រប់គ្រងអំពូល',
+        btn1Desc: 'បើក Index Lamp បើក-បិទ កំណត់ម៉ោង និងផែនទី',
+        btn2Title: 'ប្រព័ន្ធគ្រប់គ្រងម៉ាស៊ីនត្រជាក់',
+        btn2Desc: 'ផលិតផលបញ្ជាម៉ាស៊ីនត្រជាក់កំពុងអភិវឌ្ឍ',
+        btn3Title: 'ផលិតផល DIGITECH-LAB',
+        btn3Desc: 'ឧបករណ៍បញ្ជាភ្លើងឆ្លាតវៃ ($13) និងជំហានទូទាត់ប្រាក់',
+        btn4Title: 'សៀវភៅណែនាំផលិតផល DIGITECH-LAB',
+        btn4Desc: 'របៀបតំឡើងការគ្រប់គ្រងអំពូលតាម Wi-Fi'
+      }
+    };
+
+    let lang = localStorage.getItem(LANG_KEY) || 'en';
+
+    function applyLang() {
+      const t = TEXT[lang] || TEXT.en;
+      document.documentElement.lang = lang === 'km' ? 'km' : 'en';
+      document.getElementById('portalTitle').innerText = t.title;
+      document.getElementById('portalSub').innerText = t.sub;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('khmerGreetText').innerText = t.khmerGreet;
+      document.getElementById('subGreetText').innerText = t.subGreet;
+      document.getElementById('waveBtn').innerText = t.waveBtn;
+      document.getElementById('btn1Title').innerText = t.btn1Title;
+      document.getElementById('btn1Desc').innerText = t.btn1Desc;
+      document.getElementById('btn2Title').innerText = t.btn2Title;
+      document.getElementById('btn2Desc').innerText = t.btn2Desc;
+      document.getElementById('btn3Title').innerText = t.btn3Title;
+      document.getElementById('btn3Desc').innerText = t.btn3Desc;
+      document.getElementById('btn4Title').innerText = t.btn4Title;
+      document.getElementById('btn4Desc').innerText = t.btn4Desc;
+    }
+
+    function triggerCustomerGreeting(withVoice = false) {
+      const card = document.getElementById('welcomeCartoonCard');
+      if (card) {
+        card.classList.remove('cartoon-card-wave');
+        void card.offsetWidth;
+        card.classList.add('cartoon-card-wave');
+      }
+      if (withVoice && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(TEXT[lang].spokenGreet);
+          u.lang = lang === 'km' ? 'km-KH' : 'en-US';
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'km' : 'en';
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+    }
+
+    function openModule(page) {
+      const params = new URLSearchParams(window.location.search);
+      const cust = (params.get('cust') || localStorage.getItem(SESSION_KEY) || '').trim().toUpperCase();
+      window.location.href = cust ? `${page}?cust=${encodeURIComponent(cust)}` : page;
+    }
+
+    applyLang();
+    triggerCustomerGreeting(false);
+  </script>
+</body>
+</html>
